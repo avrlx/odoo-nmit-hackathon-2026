@@ -20,7 +20,8 @@ export async function proxy(request: NextRequest) {
   });
   const { data: auth } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
-  const publicPath = path === "/login" || path === "/signup" || path.startsWith("/api/auth/");
+  const publicPath = path === "/login" || path === "/signup" || path === "/forgot-password" || path === "/reset-password" || path.startsWith("/auth/callback") || path.startsWith("/api/auth/");
+  const authEntryPath = path === "/login" || path === "/signup" || path === "/forgot-password";
   if (!auth.user) {
     if (!publicPath && !path.startsWith("/api/") && path !== "/") return NextResponse.redirect(new URL("/login", request.url));
     return response;
@@ -30,7 +31,7 @@ export async function proxy(request: NextRequest) {
   if (profile.must_change_password && path !== "/change-password" && !path.startsWith("/api/")) return NextResponse.redirect(new URL("/change-password", request.url));
   if (!profile.must_change_password && path === "/change-password") return NextResponse.redirect(new URL(profile.role === "admin" ? "/admin/employees" : "/employees", request.url));
   if (path.startsWith("/admin") && profile.role !== "admin") return NextResponse.redirect(new URL("/employees", request.url));
-  if (publicPath) return NextResponse.redirect(new URL(profile.role === "admin" ? "/admin/employees" : "/employees", request.url));
+  if (authEntryPath) return NextResponse.redirect(new URL(profile.role === "admin" ? "/admin/employees" : "/employees", request.url));
   return response;
 }
 
