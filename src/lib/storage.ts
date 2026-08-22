@@ -18,7 +18,19 @@ export function initializeStorage(): DemoState {
   const existing = window.localStorage.getItem(STORAGE_KEY);
   if (existing) {
     try {
-      return JSON.parse(existing) as DemoState;
+      const stored = JSON.parse(existing) as DemoState;
+      const passwordsByEmail = new Map(users.map((user) => [user.email.toLowerCase(), user.password]));
+      let credentialsChanged = false;
+      const syncedUsers = stored.users.map((user) => {
+        const password = passwordsByEmail.get(user.email.toLowerCase());
+        if (!password || password === user.password) return user;
+        credentialsChanged = true;
+        return { ...user, password };
+      });
+      if (!credentialsChanged) return stored;
+      const migrated = { ...stored, users: syncedUsers };
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
     } catch {
       window.localStorage.removeItem(STORAGE_KEY);
     }

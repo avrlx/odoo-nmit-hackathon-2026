@@ -73,14 +73,14 @@ No database setup is required. No `.env` file is required. Demo data is initiali
 
 ```text
 employee@dayflow.com
-employee123
+DayflowEmp#2026!47
 ```
 
 ### Admin
 
 ```text
 admin@dayflow.com
-admin123
+DayflowAdmin#2026!91
 ```
 
 These credentials are intentionally public demo data. This local authentication model is for hackathon demonstration only and is not production security.

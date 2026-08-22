@@ -9,8 +9,8 @@ import { useDayflow } from "@/components/providers/DayflowProvider";
 type DemoRole = "employee" | "admin";
 
 const demoAccounts: Record<DemoRole, { email: string; password: string; label: string; detail: string }> = {
-  employee: { email: "employee@dayflow.com", password: "employee123", label: "Login as Employee", detail: "Personal workspace" },
-  admin: { email: "admin@dayflow.com", password: "admin123", label: "Login as Admin", detail: "HR operations" },
+  employee: { email: "employee@dayflow.com", password: "DayflowEmp#2026!47", label: "Login as Employee", detail: "Personal workspace" },
+  admin: { email: "admin@dayflow.com", password: "DayflowAdmin#2026!91", label: "Login as Admin", detail: "HR operations" },
 };
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
