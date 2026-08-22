@@ -1,7 +1,14 @@
 "use client";
 
+import {
+  Bell,
+  ChevronDown,
+  LogOut,
+  Menu,
+  ShieldCheck,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Bell, CalendarDays, Menu } from "lucide-react";
+import { useDayflow } from "@/components/providers/DayflowProvider";
 
 interface HeaderProps {
   title: string;
@@ -10,36 +17,16 @@ interface HeaderProps {
   userRole?: string;
 }
 
-const notifications = [
-  {
-    id: 1,
-    title: "Leave request update",
-    message: "Your leave request has been reviewed.",
-    time: "Today",
-  },
-  {
-    id: 2,
-    title: "Attendance reminder",
-    message: "Don't forget to check in for today.",
-    time: "Today",
-  },
-  {
-    id: 3,
-    title: "Payroll available",
-    message: "Your latest payroll record is available.",
-    time: "Yesterday",
-  },
-];
-
 export function Header({
   title,
   onMenuClick,
   userName = "Aviral Singh",
   userRole = "Employee",
 }: HeaderProps) {
-  const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [readNotifications, setReadNotifications] = useState<number[]>([]);
-  const notificationRef = useRef<HTMLDivElement>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement>(null);
+
+  const { logout } = useDayflow();
 
   const initials = userName
     .split(" ")
@@ -48,23 +35,13 @@ export function Header({
     .slice(0, 2)
     .toUpperCase();
 
-  const date = new Intl.DateTimeFormat("en-IN", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-  }).format(new Date());
-
-  const unreadCount = notifications.filter(
-    (notification) => !readNotifications.includes(notification.id)
-  ).length;
-
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
-        notificationRef.current &&
-        !notificationRef.current.contains(event.target as Node)
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
       ) {
-        setNotificationsOpen(false);
+        setProfileOpen(false);
       }
     }
 
@@ -75,22 +52,12 @@ export function Header({
     };
   }, []);
 
-  const markAsRead = (id: number) => {
-    setReadNotifications((current) =>
-      current.includes(id) ? current : [...current, id]
-    );
-  };
-
-  const markAllAsRead = () => {
-    setReadNotifications(notifications.map((notification) => notification.id));
-  };
-
   return (
-    <header className="sticky top-0 z-30 flex h-[72px] items-center justify-between border-b border-slate-200/80 bg-[#f6f5f1]/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
       <div className="flex min-w-0 items-center gap-3">
         <button
           aria-label="Open navigation"
-          className="rounded-xl border border-slate-200 bg-white p-2.5 text-slate-600 hover:bg-slate-50 lg:hidden"
+          className="rounded-xl border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 lg:hidden"
           onClick={onMenuClick}
         >
           <Menu size={21} />
@@ -102,120 +69,102 @@ export function Header({
       </div>
 
       <div className="flex items-center gap-3 sm:gap-5">
-        <div className="hidden items-center gap-2 text-sm font-medium text-slate-500 md:flex">
-          <CalendarDays size={17} />
-          {date}
-        </div>
+        <button
+          aria-label="Notifications"
+          className="relative rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+        >
+          <Bell size={20} />
 
-        {/* Notifications */}
-        <div className="relative" ref={notificationRef}>
+          <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-purple-500 ring-2 ring-white" />
+        </button>
+
+        <div className="h-8 w-px bg-slate-200" />
+
+        <div className="relative" ref={profileRef}>
           <button
             type="button"
-            aria-label="Notifications"
-            aria-expanded={notificationsOpen}
-            onClick={() => setNotificationsOpen((open) => !open)}
-            className="relative rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            onClick={() => setProfileOpen((prev) => !prev)}
+            aria-expanded={profileOpen}
+            aria-haspopup="menu"
+            className="flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-slate-50"
           >
-            <Bell size={20} />
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-700">
+              {initials}
+            </div>
 
-            {unreadCount > 0 && (
-              <span className="absolute right-2 top-2 flex h-2 w-2 rounded-full bg-purple-500 ring-2 ring-white" />
-            )}
+            <div className="hidden text-left sm:block">
+              <p className="text-sm font-semibold leading-5 text-slate-800">
+                {userName}
+              </p>
+
+              <p className="text-xs text-slate-500">
+                {userRole}
+              </p>
+            </div>
+
+            <ChevronDown
+              size={16}
+              className={`hidden text-slate-400 transition-transform sm:block ${
+                profileOpen ? "rotate-180" : ""
+              }`}
+            />
           </button>
 
-          {notificationsOpen && (
-            <div className="absolute right-0 top-14 z-50 w-80 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl sm:w-96">
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-                <div>
-                  <h2 className="text-sm font-bold text-slate-900">Notifications</h2>
-                  <p className="text-xs text-slate-500">
-                    {unreadCount > 0
-                      ? `${unreadCount} unread notification${unreadCount > 1 ? "s" : ""}`
-                      : "You're all caught up"}
-                  </p>
-                </div>
+          {profileOpen && (
+            <div
+              role="menu"
+              className="absolute right-0 top-14 z-50 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
+            >
+              <div className="border-b border-slate-100 p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-100 font-bold text-purple-700">
+                    {initials}
+                  </div>
 
-                {unreadCount > 0 && (
-                  <button
-                    type="button"
-                    onClick={markAllAsRead}
-                    className="text-xs font-semibold text-purple-600 hover:text-purple-700"
-                  >
-                    Mark all read
-                  </button>
-                )}
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold text-slate-900">
+                      {userName}
+                    </p>
+
+                    <p className="text-xs text-slate-500">
+                      {userRole}
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="max-h-80 overflow-y-auto">
-                {notifications.length > 0 ? (
-                  notifications.map((notification) => {
-                    const isRead = readNotifications.includes(notification.id);
+              <div className="p-2">
+                <div className="flex items-center gap-3 rounded-xl px-3 py-3">
+                  <ShieldCheck
+                    size={18}
+                    className="text-purple-600"
+                  />
 
-                    return (
-                      <button
-                        key={notification.id}
-                        type="button"
-                        onClick={() => markAsRead(notification.id)}
-                        className={`flex w-full gap-3 border-b border-slate-100 px-4 py-3 text-left transition last:border-b-0 hover:bg-slate-50 ${
-                          !isRead ? "bg-purple-50/40" : "bg-white"
-                        }`}
-                      >
-                        <div className="mt-1.5 flex h-2.5 w-2.5 shrink-0 items-center justify-center">
-                          {!isRead && <span className="h-2 w-2 rounded-full bg-purple-500" />}
-                        </div>
+                  <div>
+                    <p className="text-sm font-medium text-slate-800">
+                      Administrator Account
+                    </p>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <p
-                              className={`text-sm ${
-                                isRead
-                                  ? "font-medium text-slate-700"
-                                  : "font-semibold text-slate-900"
-                              }`}
-                            >
-                              {notification.title}
-                            </p>
-
-                            <span className="shrink-0 text-[11px] text-slate-400">
-                              {notification.time}
-                            </span>
-                          </div>
-
-                          <p className="mt-1 text-xs leading-5 text-slate-500">
-                            {notification.message}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })
-                ) : (
-                  <div className="px-4 py-8 text-center">
-                    <Bell className="mx-auto mb-2 text-slate-300" size={24} />
-                    <p className="text-sm font-medium text-slate-600">No notifications</p>
+                    <p className="text-xs text-slate-500">
+                      Full access enabled
+                    </p>
                   </div>
-                )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    logout();
+                  }}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                >
+                  <LogOut size={18} />
+                  Logout
+                </button>
               </div>
             </div>
           )}
-        </div>
-
-        <div className="h-8 w-px bg-slate-200" />
-
-        {/* User */}
-        <div className="h-8 w-px bg-slate-200" />
-
-        {/* User */}
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-700 ring-2 ring-white shadow-sm">
-            {initials}
-          </div>
-
-          <div className="hidden text-left sm:block">
-            <p className="text-sm font-semibold leading-5 text-slate-800">
-              {userName}
-            </p>
-            <p className="text-xs text-slate-500">{userRole}</p>
-          </div>
         </div>
       </div>
     </header>
