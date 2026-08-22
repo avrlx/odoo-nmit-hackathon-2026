@@ -33,7 +33,7 @@ const employeeNavigation = [
 ];
 
 const adminNavigation = [
-  { name: "Overview", href: "/admin", icon: LayoutDashboard },
+  { name: "Home", href: "/admin", icon: LayoutDashboard },
   { name: "People", href: "/admin/employees", icon: UsersRound },
   { name: "Attendance", href: "/admin/attendance", icon: CalendarCheck },
   { name: "Leave", href: "/admin/leave", icon: CalendarDays },
