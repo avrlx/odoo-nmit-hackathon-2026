@@ -5,9 +5,9 @@ import type { Database } from "./types";
 
 export async function createClient() {
   const cookieStore = await cookies();
-  const { supabaseUrl, supabaseAnonKey } = requireSupabaseConfig();
+  const { supabaseUrl, supabasePublishableKey } = requireSupabaseConfig();
 
-  return createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
+  return createServerClient<Database>(supabaseUrl, supabasePublishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

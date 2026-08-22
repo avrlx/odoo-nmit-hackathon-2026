@@ -83,7 +83,13 @@ begin
     coalesce(nullif(new.raw_user_meta_data->>'employee_id', ''), 'EMP-' || substr(new.id::text, 1, 8)),
     coalesce(nullif(new.raw_user_meta_data->>'full_name', ''), split_part(new.email, '@', 1)),
     new.email,
-    case when new.raw_user_meta_data->>'role' = 'admin' then 'admin'::public.user_role else 'employee'::public.user_role end
+    case
+      -- Allow a single bootstrap admin. Further admins must be promoted by an existing admin.
+      when new.raw_user_meta_data->>'role' = 'admin'
+        and not exists (select 1 from public.profiles where role = 'admin')
+      then 'admin'::public.user_role
+      else 'employee'::public.user_role
+    end
   );
   return new;
 end;
@@ -101,7 +107,7 @@ set search_path = public
 as $$
 declare result public.attendance;
 begin
-  if auth.uid() is null then raise exception 'Authentication required'; end if;
+  if auth.uid() is null or public.is_admin() then raise exception 'Employee access required'; end if;
   insert into public.attendance (employee_id, date, check_in, status)
   values (auth.uid(), current_date, now(), 'present')
   returning * into result;
@@ -119,6 +125,7 @@ set search_path = public
 as $$
 declare result public.attendance;
 begin
+  if auth.uid() is null or public.is_admin() then raise exception 'Employee access required'; end if;
   update public.attendance
   set check_out = now()
   where employee_id = auth.uid() and date = current_date and check_in is not null and check_out is null
@@ -190,8 +197,23 @@ create policy "payroll_admin_insert" on public.payroll for insert
 create policy "payroll_admin_update" on public.payroll for update
   using (public.is_admin()) with check (public.is_admin());
 
-revoke update on public.profiles from authenticated;
+-- Explicit Data API grants keep access correct even when project defaults are restrictive.
+revoke all on table public.profiles, public.attendance, public.leave_requests, public.payroll from anon;
+grant select on table public.profiles, public.attendance, public.leave_requests, public.payroll to authenticated;
+grant insert on table public.attendance, public.leave_requests, public.payroll to authenticated;
+grant update on table public.attendance, public.leave_requests, public.payroll to authenticated;
+
+revoke update on table public.profiles from authenticated;
 grant update (phone, address, avatar_url) on public.profiles to authenticated;
+
+-- SECURITY DEFINER functions are private by default and exposed only as needed.
+revoke execute on function public.is_admin() from public, anon;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.attendance_check_in() from public, anon;
+revoke execute on function public.attendance_check_out() from public, anon;
+revoke execute on function public.admin_update_employee(uuid, text, text, text, text, text, date, public.user_role) from public, anon;
+
+grant execute on function public.is_admin() to authenticated;
 grant execute on function public.attendance_check_in() to authenticated;
 grant execute on function public.attendance_check_out() to authenticated;
 grant execute on function public.admin_update_employee(uuid, text, text, text, text, text, date, public.user_role) to authenticated;

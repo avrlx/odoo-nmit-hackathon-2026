@@ -7,8 +7,8 @@ export async function updateSession(request: NextRequest) {
   if (!isSupabaseConfigured) return NextResponse.next({ request });
 
   let response = NextResponse.next({ request });
-  const { supabaseUrl, supabaseAnonKey } = requireSupabaseConfig();
-  const supabase = createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
+  const { supabaseUrl, supabasePublishableKey } = requireSupabaseConfig();
+  const supabase = createServerClient<Database>(supabaseUrl, supabasePublishableKey, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet) {

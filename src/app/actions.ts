@@ -22,7 +22,7 @@ export async function loginAction(_state: ActionState, formData: FormData): Prom
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: error.message };
-  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.session.user.id).single();
   redirect(profile?.role === "admin" ? "/admin" : "/dashboard");
 }
 
@@ -44,7 +44,8 @@ export async function signupAction(_state: ActionState, formData: FormData): Pro
   });
   if (error) return { error: error.message };
   if (!data.session) return { success: "Account created. Check your email to confirm your account, then sign in." };
-  redirect(role === "admin" ? "/admin" : "/dashboard");
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.session.user.id).single();
+  redirect(profile?.role === "admin" ? "/admin" : "/dashboard");
 }
 
 export async function logoutAction() {

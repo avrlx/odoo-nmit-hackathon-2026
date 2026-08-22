@@ -3,6 +3,6 @@ import { requireSupabaseConfig } from "./config";
 import type { Database } from "./types";
 
 export function createClient() {
-  const { supabaseUrl, supabaseAnonKey } = requireSupabaseConfig();
-  return createBrowserClient<Database>(supabaseUrl, supabaseAnonKey);
+  const { supabaseUrl, supabasePublishableKey } = requireSupabaseConfig();
+  return createBrowserClient<Database>(supabaseUrl, supabasePublishableKey);
 }
