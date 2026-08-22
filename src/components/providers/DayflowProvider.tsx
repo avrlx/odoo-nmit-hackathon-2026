@@ -20,7 +20,7 @@ interface DayflowContextValue {
   checkOut: () => string | null;
   applyLeave: (input: LeaveInput) => void;
   reviewLeave: (id: string, status: LeaveStatus, comment: string) => void;
-  updateProfile: (input: Pick<User, "phone" | "address" | "avatar_url">) => void;
+  updateProfile: (input: Pick<User, "phone" | "address" | "avatar_url"> & Partial<Pick<User, "full_name">>) => void;
   updateEmployee: (id: string, input: Partial<Pick<User, "full_name" | "role" | "department" | "designation" | "phone" | "address" | "joining_date">>) => void;
   upsertPayroll: (input: PayrollInput) => void;
   resetDemo: () => void;

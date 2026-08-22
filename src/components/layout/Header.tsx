@@ -15,6 +15,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useDayflow } from "@/components/providers/DayflowProvider";
 
 interface HeaderProps {
@@ -450,6 +451,16 @@ export function Header({
               </div>
 
               <div className="p-2">
+                <Link
+                  href={isAdmin ? "/admin/profile" : "/profile"}
+                  role="menuitem"
+                  onClick={() => setProfileOpen(false)}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                >
+                  <UserCheck size={18} className="text-purple-600" />
+                  My Profile
+                </Link>
+
                 <div className="flex items-center gap-3 rounded-xl px-3 py-3">
                   <ShieldCheck
                     size={18}
