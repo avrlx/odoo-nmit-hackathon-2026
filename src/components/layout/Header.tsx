@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronDown, Menu, LogOut, ShieldCheck } from "lucide-react";
+import { Bell, ChevronDown, Menu, LogOut, ShieldCheck, CalendarDays } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useDayflow } from "@/components/providers/DayflowProvider";
 
@@ -28,6 +28,8 @@ export function Header({
     .slice(0, 2)
     .toUpperCase();
 
+  const date = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "2-digit", month: "short" }).format(new Date());
+
   // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -48,14 +50,6 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
-      
-      {/* Left side */}
-      <div className="flex min-w-0 items-center gap-3">
-        <button
-          aria-label="Open navigation"
-          className="rounded-xl border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 lg:hidden"
-          onClick={onMenuClick}
-        >
           <Menu size={21} />
         </button>
 
@@ -66,7 +60,8 @@ export function Header({
 
       {/* Right side */}
       <div className="flex items-center gap-3 sm:gap-5">
-        
+<div className="hidden items-center gap-2 text-sm font-medium text-slate-500 md:flex"><CalendarDays size={17} />{date}</div>
+
         {/* Notifications */}
         <button
           aria-label="Notifications"
@@ -76,7 +71,6 @@ export function Header({
 
           <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-purple-500 ring-2 ring-white" />
         </button>
-
         <div className="h-8 w-px bg-slate-200" />
 
         {/* Profile */}

@@ -31,3 +31,9 @@ export function initializeStorage(): DemoState {
 export function saveStorage(state: DemoState) {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
+
+export function resetStorage() {
+  const initial = defaults();
+  if (typeof window !== "undefined") window.localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+  return initial;
+}
