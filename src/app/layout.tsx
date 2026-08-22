@@ -4,7 +4,7 @@ import { DayflowProvider } from "@/components/providers/DayflowProvider";
 
 export const metadata: Metadata = {
   title: "Dayflow — Human Resource Management System",
-  description: "A modern HR workspace for employee attendance, leave, profiles and payroll management.",
+  description: "A modern HR workspace for attendance, leave, employee profiles and payroll management.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
