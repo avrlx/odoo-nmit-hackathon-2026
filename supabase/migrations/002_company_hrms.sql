@@ -114,6 +114,7 @@ revoke all on function public.generate_employee_login_id(uuid,text,text,date) fr
 create or replace function public.current_company_id() returns uuid language sql stable security definer set search_path=public as $$ select company_id from profiles where id=auth.uid() $$;
 create or replace function public.is_admin(user_id uuid default auth.uid()) returns boolean language sql stable security definer set search_path=public as $$ select exists(select 1 from profiles where id=user_id and role='admin') $$;
 grant execute on function public.current_company_id() to authenticated;
+grant execute on function public.generate_employee_login_id(uuid,text,text,date) to service_role;
 
 -- Replace the single-tenant policies installed by migration 001.
 drop policy if exists "profiles_select_own_or_admin" on public.profiles;
@@ -152,7 +153,7 @@ create policy salary_owner_admin_read on public.salary_structures for select to 
 create policy salary_admin_write on public.salary_structures for all to authenticated using(company_id=public.current_company_id() and public.is_admin()) with check(company_id=public.current_company_id() and public.is_admin());
 create policy skills_company_read on public.skills for select to authenticated using(company_id=public.current_company_id());
 create policy skills_admin_write on public.skills for all to authenticated using(company_id=public.current_company_id() and public.is_admin()) with check(company_id=public.current_company_id() and public.is_admin());
-create policy employee_skills_company_read on public.employee_skills for select to authenticated using(exists(select 1 from profiles p where p.id=employee_id and p.company_id=public.current_company_id()));
+create policy employee_skills_company_read on public.employee_skills for select to authenticated using(exists(select 1 from profiles p where p.id=employee_skills.employee_id and p.company_id=public.current_company_id()));
 create policy certifications_company_read on public.certifications for select to authenticated using(company_id=public.current_company_id());
 create policy salary_components_read on public.salary_components for select to authenticated using(exists(select 1 from salary_structures s where s.id=salary_structure_id and s.company_id=public.current_company_id() and (s.employee_id=auth.uid() or public.is_admin())));
 create policy salary_components_admin_write on public.salary_components for all to authenticated using(exists(select 1 from salary_structures s where s.id=salary_structure_id and s.company_id=public.current_company_id() and public.is_admin())) with check(exists(select 1 from salary_structures s where s.id=salary_structure_id and s.company_id=public.current_company_id() and public.is_admin()));
@@ -218,5 +219,18 @@ select count(*)::numeric, count(*) filter(where present or leave_type in('Paid T
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('leave-attachments','leave-attachments',false,5242880,array['application/pdf','image/jpeg','image/png']) on conflict(id) do nothing;
 create policy leave_attachment_owner_read on storage.objects for select to authenticated using(bucket_id='leave-attachments' and (storage.foldername(name))[1]=public.current_company_id()::text);
 create policy leave_attachment_owner_insert on storage.objects for insert to authenticated with check(bucket_id='leave-attachments' and (storage.foldername(name))[1]=public.current_company_id()::text and (storage.foldername(name))[2]=auth.uid()::text);
+
+grant select on public.companies, public.employee_private_info, public.employee_bank_details,
+  public.skills, public.employee_skills, public.certifications,
+  public.leave_types, public.leave_allocations, public.public_holidays, public.salary_structures,
+  public.salary_components, public.payroll_items to authenticated;
+grant insert, update, delete on public.employee_private_info, public.employee_bank_details,
+  public.skills, public.employee_skills, public.certifications, public.public_holidays,
+  public.salary_structures, public.salary_components, public.payroll_items to authenticated;
+grant all on public.companies, public.employee_private_info, public.employee_bank_details,
+  public.skills, public.employee_skills, public.certifications, public.leave_types,
+  public.leave_allocations, public.public_holidays, public.salary_structures,
+  public.salary_components, public.payroll_items, public.employee_login_sequences to service_role;
+grant all on public.profiles, public.attendance, public.leave_requests, public.payroll to service_role;
 
 -- Ensure check-in functions automatically inherit company_id through the trigger.
