@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Eye, EyeOff, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, LoaderCircle, ShieldCheck, UserRound } from "lucide-react";
 import { FormMessage, Input, Label } from "@/components/ui/FormControls";
 import { Button } from "@/components/ui/button";
 import { useDayflow } from "@/components/providers/DayflowProvider";
@@ -9,15 +9,14 @@ import { useDayflow } from "@/components/providers/DayflowProvider";
 type DemoRole = "employee" | "admin";
 
 const demoAccounts: Record<DemoRole, { email: string; label: string; detail: string }> = {
-  employee: { email: "employee@dayflow.com", label: "Employee email", detail: "Fill account email" },
-  admin: { email: "admin@dayflow.com", label: "Admin email", detail: "Fill account email" },
+  employee: { email: "employee@dayflow.com", label: "Continue as Employee", detail: "Employee workspace" },
+  admin: { email: "admin@dayflow.com", label: "Continue as Admin", detail: "HR operations" },
 };
 
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const { configured, login, systemError } = useDayflow();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [state, setState] = useState<{ error?: string }>({});
   const [pending, setPending] = useState(false);
 
@@ -36,11 +35,15 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     void authenticate(email, password);
   }
 
-  function loginDemo(role: DemoRole) {
+  function continueAs(role: DemoRole) {
     const account = demoAccounts[role];
     setEmail(account.email);
-    setPassword("");
     setState({});
+    if (password) {
+      void authenticate(account.email, password);
+      return;
+    }
+    window.requestAnimationFrame(() => document.getElementById("dayflow-password")?.focus());
   }
 
   return (
@@ -50,12 +53,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       <div><Label>Email address<Input name="email" type="email" autoComplete="email" required placeholder="name@company.com" value={email} onChange={(event) => setEmail(event.target.value)} className="h-12 rounded-xl border-[#d9dbe2] px-4 focus:border-indigo-400 focus:ring-indigo-100" /></Label></div>
       <div>
         <Label>Password
-          <span className="relative block">
-            <Input name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required placeholder="Enter your password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 rounded-xl border-[#d9dbe2] px-4 pr-12 focus:border-indigo-400 focus:ring-indigo-100" />
-            <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)} className="absolute right-1.5 top-[calc(50%+3px)] flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
-              {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-            </button>
-          </span>
+          <Input id="dayflow-password" name="password" type="password" autoComplete="current-password" required placeholder="Enter your password" value={password} onChange={(event) => setPassword(event.target.value)} className="h-12 rounded-xl border-[#d9dbe2] px-4 focus:border-indigo-400 focus:ring-indigo-100" />
         </Label>
       </div>
 
@@ -70,7 +68,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
       <div className="grid grid-cols-2 gap-2 sm:gap-3">
         {(Object.entries(demoAccounts) as [DemoRole, (typeof demoAccounts)[DemoRole]][]).map(([role, account]) => {
           const Icon = role === "admin" ? ShieldCheck : UserRound;
-          return <button key={role} type="button" disabled={!configured || pending} onClick={() => loginDemo(role)} className="group flex min-h-[72px] items-center gap-2 rounded-xl border border-[#dedbd3] bg-[#fbfaf7] px-3 py-2.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 sm:min-h-20 sm:gap-3 sm:px-4 sm:py-3">
+          return <button key={role} type="button" disabled={!configured || pending} onClick={() => continueAs(role)} className="group flex min-h-[72px] items-center gap-2 rounded-xl border border-[#dedbd3] bg-[#fbfaf7] px-3 py-2.5 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 disabled:opacity-50 sm:min-h-20 sm:gap-3 sm:px-4 sm:py-3">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm ring-1 ring-[#e3e1db] sm:h-10 sm:w-10"><Icon size={18} /></span>
             <span className="min-w-0"><span className="block text-xs font-bold leading-4 text-[#292b3a] sm:text-sm">{account.label}</span><span className="mt-0.5 block text-[10px] leading-4 text-slate-500 sm:text-[11px]">{account.detail}</span></span>
           </button>;

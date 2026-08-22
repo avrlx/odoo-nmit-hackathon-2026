@@ -65,21 +65,14 @@ Dayflow is a full-stack Human Resource Management System for attendance, leave, 
 
 6. Run [`supabase/seed.sql`](supabase/seed.sql) in the SQL Editor. It creates realistic profiles, attendance, leave, and payroll records using deterministic placeholder profile IDs.
 
-7. In **Authentication → Users**, create and confirm these two Auth users:
+7. In **Authentication → Users**, manually create and confirm these two Auth users (or reset the existing users so their passwords match):
 
-   Employee:
+   | Role | Email | Password |
+   | --- | --- | --- |
+   | Employee | `employee@dayflow.com` | `DayflowEmp#2026!47` |
+   | Admin | `admin@dayflow.com` | `DayflowAdmin#2026!91` |
 
-   ```text
-   employee@dayflow.com
-   employee123
-   ```
-
-   Admin:
-
-   ```text
-   admin@dayflow.com
-   admin123
-   ```
+   The frontend intentionally stores only the public demo email addresses. Supabase Auth passwords are not hardcoded in the client bundle and must be configured manually in the Supabase dashboard. On the login screen, enter the matching password and choose **Continue as Employee** or **Continue as Admin**; the shortcut selects the account and signs in when a password is already entered.
 
 8. Link the seeded profile rows to the new Auth IDs. Run this in the SQL Editor after both users exist:
 
