@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Building2, CalendarCheck2, CalendarDays, UsersRound, WalletCards } from "lucide-react";
+import { CalendarCheck2, CalendarDays, UsersRound, WalletCards } from "lucide-react";
+import { StaffGridLogo } from "@/components/common/StaffGridLogo";
 
 const features = [
   { label: "Attendance", icon: CalendarCheck2 },
@@ -18,8 +19,8 @@ export function AuthShell({ title, description, children }: { title: string; des
 
           <div className="relative z-10 flex h-full flex-col">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#202231] text-white shadow-sm"><Building2 size={21} strokeWidth={1.8} /></span>
-              <div><p className="text-lg font-bold tracking-tight text-[#202231]">Dayflow</p><p className="text-[9px] font-bold uppercase tracking-[0.3em] text-slate-500">Flow workspace</p></div>
+              <StaffGridLogo className="flex h-16 w-16 items-center justify-center rounded-2xl shadow-sm" width={64} height={64} />
+              <div><p className="text-lg font-bold tracking-tight text-[#202231]">StaffGrid</p><p className="text-[9px] font-bold uppercase tracking-[0.3em] text-slate-500">Team workspace</p></div>
             </div>
 
             <div className="mt-4 max-w-xl sm:mt-7 lg:my-auto lg:mt-20">

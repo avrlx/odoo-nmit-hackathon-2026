@@ -1,6 +1,6 @@
-# Dayflow
+# StaffGrid
 
-Dayflow is a polished, browser-only Human Resource Management System created for a hackathon demo. It provides connected employee and HR workspaces for attendance, leave, people, profiles, and payroll—without requiring a database or cloud configuration.
+StaffGrid is a polished, browser-only Human Resource Management System created for a hackathon demo. It provides connected employee and HR workspaces for attendance, leave, people, profiles, and payroll—without requiring a database or cloud configuration.
 
 ## Features
 

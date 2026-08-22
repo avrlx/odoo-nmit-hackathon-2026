@@ -288,7 +288,7 @@ export function Header({
                   <p className="mt-0.5 text-xs text-slate-500">
                     {isAdmin
                       ? "Updates requiring your attention"
-                      : "Your latest Dayflow updates"}
+                      : "Your latest StaffGrid updates"}
                   </p>
                 </div>
 
