@@ -481,7 +481,6 @@ export function Header({
                     ))}
                   </div>
                 </div>
-
                 <div className="flex items-center gap-3 rounded-xl px-3 py-3">
                   <ShieldCheck
                     size={18}
