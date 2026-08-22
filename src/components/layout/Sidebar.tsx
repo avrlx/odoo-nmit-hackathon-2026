@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Banknote,
-  Building2,
   CalendarCheck,
   CalendarDays,
   LayoutDashboard,
@@ -15,6 +14,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDayflow } from "@/components/providers/DayflowProvider";
+import { StaffGridLogo } from "@/components/common/StaffGridLogo";
 
 export type UserRole = "employee" | "admin";
 
@@ -60,12 +60,10 @@ export function Sidebar({ role, open, onClose }: SidebarProps) {
       >
         <div className="flex h-14 items-center justify-between px-2">
           <Link href={role === "admin" ? "/admin" : "/dashboard"} className="flex items-center gap-3" onClick={onClose}>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#292a3a] text-white">
-              <Building2 size={21} strokeWidth={2.2} />
-            </span>
+            <StaffGridLogo className="flex h-14 w-14 items-center justify-center rounded-2xl" width={56} height={56} />
             <span>
-              <span className="block text-xl font-bold tracking-tight">Dayflow</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">Flow workspace</span>
+              <span className="block text-xl font-bold tracking-tight">StaffGrid</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">Team workspace</span>
             </span>
           </Link>
           <button aria-label="Close sidebar" className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-slate-900 lg:hidden" onClick={onClose}>

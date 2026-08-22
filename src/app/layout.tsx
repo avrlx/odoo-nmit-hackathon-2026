@@ -3,7 +3,7 @@ import "./globals.css";
 import { DayflowProvider } from "@/components/providers/DayflowProvider";
 
 export const metadata: Metadata = {
-  title: "Dayflow — Human Resource Management System",
+  title: "StaffGrid — Human Resource Management System",
   description: "A modern HR workspace for attendance, leave, employee profiles and payroll management.",
 };
 

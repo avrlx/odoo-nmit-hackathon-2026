@@ -20,7 +20,7 @@ export function RecentActivity({ attendance, leaves }: { attendance: Attendance[
     <Card className="p-5 sm:p-6">
       <div className="mb-5">
         <h2 className="font-bold text-slate-900">Recent Activity</h2>
-        <p className="mt-1 text-sm text-slate-500">Your latest Dayflow updates</p>
+        <p className="mt-1 text-sm text-slate-500">Your latest StaffGrid updates</p>
       </div>
       <div className="space-y-1">
         {activities.length === 0 && <div className="flex flex-col items-center py-8 text-center text-slate-400"><Inbox size={28} /><p className="mt-2 text-sm">No recent activity yet.</p></div>}
