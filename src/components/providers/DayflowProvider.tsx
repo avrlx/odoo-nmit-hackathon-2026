@@ -117,6 +117,10 @@ export function ProtectedRoute({ role, children }: { role: UserRole; children: R
     if (!currentUser) router.replace("/login");
     else if (currentUser.role !== role) router.replace(currentUser.role === "admin" ? "/admin" : "/dashboard");
   }, [currentUser, ready, role, router]);
-  if (!ready || !currentUser || currentUser.role !== role) return <div className="min-h-screen bg-[#f7f8fc]" />;
+  if (!ready || !currentUser || currentUser.role !== role) return <RouteLoading />;
   return children;
+}
+
+function RouteLoading() {
+  return <main className="flex min-h-screen items-center justify-center bg-[#f7f8fc]"><div className="flex items-center gap-3 text-sm font-semibold text-slate-500"><span className="h-5 w-5 animate-spin rounded-full border-2 border-purple-200 border-t-purple-600" />Loading Dayflow…</div></main>;
 }
