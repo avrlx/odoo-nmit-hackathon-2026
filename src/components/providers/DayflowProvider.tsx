@@ -29,7 +29,7 @@ interface DayflowContextValue {
   upsertPayroll: (input: PayrollInput) => Promise<string | null>;
 }
 
-const emptyState: DayflowState = { users: [], attendance: [], leaveRequests: [], payroll: [] };
+const emptyState: DayflowState = { users: [], attendance: [], leaveRequests: [], payroll: [], leaveBalances: [], holidays: [] };
 const DayflowContext = createContext<DayflowContextValue | null>(null);
 
 function errorMessage(error: unknown, fallback: string) {
@@ -55,7 +55,7 @@ export function DayflowProvider({ children }: { children: ReactNode }) {
   const refreshState = useCallback(async (userId: string) => {
     if (!supabase) throw new Error("Supabase is not configured.");
     const profile = await fetchCurrentProfile(supabase, userId);
-    const nextState = await fetchDayflowState(supabase);
+    const nextState = await fetchDayflowState(supabase, profile);
     setState(nextState);
     setSessionUserId(userId);
     setSystemError(null);
@@ -132,7 +132,7 @@ export function DayflowProvider({ children }: { children: ReactNode }) {
       if (error || !data.user) return "Unable to establish a secure session.";
       try {
         const profile = await refreshState(data.user.id);
-        router.replace(profile.must_change_password ? "/change-password" : profile.role === "admin" ? "/admin/employees" : "/employees");
+        router.replace(profile.must_change_password ? "/change-password" : profile.role === "admin" ? "/admin" : "/employees");
         return null;
       } catch (loadError) {
         await supabase.auth.signOut();
@@ -228,7 +228,7 @@ export function ProtectedRoute({ role, children }: { role: UserRole; children: R
     if (!ready) return;
     if (!currentUser) router.replace("/login");
     else if (currentUser.must_change_password) router.replace("/change-password");
-    else if (currentUser.role !== role) router.replace(currentUser.role === "admin" ? "/admin/employees" : "/employees");
+    else if (currentUser.role !== role) router.replace(currentUser.role === "admin" ? "/admin" : "/employees");
   }, [currentUser, ready, role, router]);
   if (!ready || !currentUser || currentUser.role !== role) return <RouteLoading />;
   return children;

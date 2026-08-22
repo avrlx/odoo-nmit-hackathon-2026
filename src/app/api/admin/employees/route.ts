@@ -24,9 +24,20 @@ export async function POST(request: Request) {
     if (createError || !created.user) return NextResponse.json({ error: "An employee with that email already exists." }, { status: 409 });
     const { error: insertError } = await admin.from("profiles").insert({ id: created.user.id, company_id: actor.company_id, employee_id: loginId, login_id: loginId, full_name: `${firstName} ${lastName}`, email, phone: String(body.phone ?? ""), department: String(body.department ?? ""), designation: String(body.designation ?? ""), manager_id: body.managerId || null, location: String(body.location ?? ""), joining_date: joiningDate, employment_type: String(body.employmentType ?? "Full Time"), role: "employee", must_change_password: true });
     if (insertError) { await admin.auth.admin.deleteUser(created.user.id); throw insertError; }
-    const { data: leaveTypes } = await admin.from("leave_types").select("id,name").eq("company_id", actor.company_id);
-    const year = Number(joiningDate.slice(0, 4));
-    if (leaveTypes?.length) await admin.from("leave_allocations").insert(leaveTypes.map((type) => ({ company_id: actor.company_id, employee_id: created.user.id, leave_type_id: type.id, year, allocated: type.name === "Paid Time Off" ? 24 : type.name === "Sick Leave" ? 7 : 365, used: 0 })));
+    const { data: leaveTypes, error: leaveTypesError } = await admin.from("leave_types").select("id,name").eq("company_id", actor.company_id);
+    if (leaveTypesError || leaveTypes?.length !== 3) {
+      await admin.from("profiles").delete().eq("id", created.user.id);
+      await admin.auth.admin.deleteUser(created.user.id);
+      throw leaveTypesError ?? new Error("Company leave types are not configured.");
+    }
+    const currentYear = Number(new Intl.DateTimeFormat("en", { timeZone: "Asia/Kolkata", year: "numeric" }).format(new Date()));
+    const year = Math.max(currentYear, Number(joiningDate.slice(0, 4)));
+    const { error: allocationsError } = await admin.from("leave_allocations").insert(leaveTypes.map((type) => ({ company_id: actor.company_id, employee_id: created.user.id, leave_type_id: type.id, year, allocated: type.name === "Paid Time Off" ? 24 : type.name === "Sick Leave" ? 7 : 365, used: 0 })));
+    if (allocationsError) {
+      await admin.from("profiles").delete().eq("id", created.user.id);
+      await admin.auth.admin.deleteUser(created.user.id);
+      throw allocationsError;
+    }
     return NextResponse.json({ loginId, temporaryPassword });
   } catch (error) {
     console.error("employee creation failed", error instanceof Error ? error.message : error);

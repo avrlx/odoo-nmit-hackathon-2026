@@ -33,7 +33,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
         else {
           const error = await login(values.email.trim(), values.password);
           if (error) setState({ success: "Workspace created. Please sign in.", error });
-          else router.replace("/admin/employees");
+          else router.replace("/admin");
         }
       }
     } finally { setPending(false); }

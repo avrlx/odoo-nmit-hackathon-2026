@@ -6,8 +6,8 @@
     "dev": "next dev --hostname 0.0.0.0",
     "build": "next build --webpack",
     "start": "next start --hostname 0.0.0.0",
-    "lint": "tsc --noEmit"
-    ,"seed": "node --env-file=.env.local scripts/seed.mjs"
+    "lint": "tsc --noEmit",
+    "seed": "node --env-file=.env.local scripts/seed.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",

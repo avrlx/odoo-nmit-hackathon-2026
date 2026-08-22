@@ -19,6 +19,7 @@ export function PayrollForm({ employees }: { employees: User[] }) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    if (deductions > basic + hra + allowances) return setState({ error: "Deductions cannot exceed total earnings." });
     setPending(true);
     const error = await upsertPayroll({ employee_id: String(data.get("employee_id")), month: `${String(data.get("month"))}-01`, basic_salary: basic, hra, allowances, deductions, payment_status: String(data.get("payment_status")) as PaymentStatus });
     setPending(false);

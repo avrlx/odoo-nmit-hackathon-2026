@@ -9,8 +9,9 @@ import type { User } from "@/lib/types";
 export function AdminProfileForm({ profile }: { profile: User }) {
   const { updateProfile } = useDayflow();
   const [state, setState] = useState<{ error?: string; success?: string }>({});
+  const [pending, setPending] = useState(false);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const fullName = String(data.get("full_name") ?? "").trim();
@@ -37,7 +38,10 @@ export function AdminProfileForm({ profile }: { profile: User }) {
       }
     }
 
-    updateProfile({ full_name: fullName, phone, address, avatar_url: avatarUrl });
+    setPending(true);
+    const error = await updateProfile({ full_name: fullName, phone, address, avatar_url: avatarUrl });
+    setPending(false);
+    if (error) return setState({ error });
     setState({ success: "Profile updated successfully." });
   }
 
@@ -51,7 +55,7 @@ export function AdminProfileForm({ profile }: { profile: User }) {
       </div>
       <Label>Address<Textarea name="address" defaultValue={profile.address} /></Label>
       <FormMessage state={state} />
-      <Button type="submit">Save changes</Button>
+      <Button type="submit" disabled={pending}>{pending ? "Saving…" : "Save changes"}</Button>
     </form>
   );
 }

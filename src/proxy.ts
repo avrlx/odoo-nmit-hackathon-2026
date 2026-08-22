@@ -29,9 +29,9 @@ export async function proxy(request: NextRequest) {
   const { data: profile } = await supabase.from("profiles").select("role,must_change_password").eq("id", auth.user.id).single();
   if (!profile) return response;
   if (profile.must_change_password && path !== "/change-password" && !path.startsWith("/api/")) return NextResponse.redirect(new URL("/change-password", request.url));
-  if (!profile.must_change_password && path === "/change-password") return NextResponse.redirect(new URL(profile.role === "admin" ? "/admin/employees" : "/employees", request.url));
+  if (!profile.must_change_password && path === "/change-password") return NextResponse.redirect(new URL(profile.role === "admin" ? "/admin" : "/employees", request.url));
   if (path.startsWith("/admin") && profile.role !== "admin") return NextResponse.redirect(new URL("/employees", request.url));
-  if (authEntryPath) return NextResponse.redirect(new URL(profile.role === "admin" ? "/admin/employees" : "/employees", request.url));
+  if (authEntryPath) return NextResponse.redirect(new URL(profile.role === "admin" ? "/admin" : "/employees", request.url));
   return response;
 }
 

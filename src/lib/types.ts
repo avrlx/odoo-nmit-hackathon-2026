@@ -21,6 +21,7 @@ export interface User {
   employment_type?: string;
   location?: string;
   manager_id?: string | null;
+  work_status?: "Present" | "On Leave" | "Absent";
   employment_status?: "Active" | "On leave";
   created_at: string;
 }
@@ -64,4 +65,15 @@ export interface DayflowState {
   attendance: Attendance[];
   leaveRequests: LeaveRequest[];
   payroll: Payroll[];
+  leaveBalances: LeaveBalance[];
+  holidays: PublicHoliday[];
 }
+
+export interface LeaveBalance {
+  name: "Paid Time Off" | "Sick Leave" | "Unpaid Leave";
+  allocated: number;
+  used: number;
+  available: number;
+}
+
+export interface PublicHoliday { id: string; name: string; date: string; description: string; }

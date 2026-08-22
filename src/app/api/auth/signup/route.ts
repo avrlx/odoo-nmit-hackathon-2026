@@ -43,11 +43,16 @@ export async function POST(request: Request) {
       await admin.from("companies").delete().eq("id", company.id);
       throw profileError;
     }
-    await admin.from("leave_types").insert([
-      { company_id: company.id, name: "Paid Time Off", is_paid: true },
+    const { error: leaveTypesError } = await admin.from("leave_types").insert([
+      { company_id: company.id, name: "Paid Time Off", is_paid: true, requires_attachment: false },
       { company_id: company.id, name: "Sick Leave", is_paid: true, requires_attachment: true },
-      { company_id: company.id, name: "Unpaid Leave", is_paid: false },
+      { company_id: company.id, name: "Unpaid Leave", is_paid: false, requires_attachment: false },
     ]);
+    if (leaveTypesError) {
+      await admin.from("companies").delete().eq("id", company.id);
+      await admin.auth.admin.deleteUser(authData.user.id);
+      throw leaveTypesError;
+    }
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("signup failed", error instanceof Error ? error.message : error);

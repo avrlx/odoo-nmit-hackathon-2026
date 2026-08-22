@@ -20,8 +20,10 @@ export default function ResetPasswordPage() {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) { setPending(false); return setState({ error: "This recovery link is invalid or expired. Request a new one." }); }
     const { error } = await supabase.auth.updateUser({ password });
-    if (!error) await supabase.from("profiles").update({ must_change_password: false }).eq("id", auth.user.id);
-    if (error) { setPending(false); setState({ error: error.message }); return; }
+    const { error: profileError } = error
+      ? { error: null }
+      : await supabase.from("profiles").update({ must_change_password: false }).eq("id", auth.user.id);
+    if (error || profileError) { setPending(false); setState({ error: (error ?? profileError)?.message ?? "Unable to update your password." }); return; }
     await supabase.auth.signOut();
     router.replace("/login?reset=success");
   }
