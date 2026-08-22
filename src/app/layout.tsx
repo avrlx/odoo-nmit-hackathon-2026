@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { DayflowProvider } from "@/components/providers/DayflowProvider";
+import { ThemeProvider } from "@/components/providers/ThemeProvider";
 
 export const metadata: Metadata = {
   title: "StaffGrid — Human Resource Management System",
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body><DayflowProvider>{children}</DayflowProvider></body>
+    <html lang="en" suppressHydrationWarning>
+      <body><ThemeProvider><DayflowProvider>{children}</DayflowProvider></ThemeProvider></body>
     </html>
   );
 }
