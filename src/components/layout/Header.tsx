@@ -1,6 +1,12 @@
 "use client";
 
-import { Bell, ChevronDown, Menu, LogOut, ShieldCheck, CalendarDays } from "lucide-react";
+import {
+  Bell,
+  ChevronDown,
+  LogOut,
+  Menu,
+  ShieldCheck,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useDayflow } from "@/components/providers/DayflowProvider";
 
@@ -19,6 +25,7 @@ export function Header({
 }: HeaderProps) {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef<HTMLDivElement>(null);
+
   const { logout } = useDayflow();
 
   const initials = userName
@@ -28,9 +35,6 @@ export function Header({
     .slice(0, 2)
     .toUpperCase();
 
-  const date = new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "2-digit", month: "short" }).format(new Date());
-
-  // Close dropdown when clicking outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (
@@ -50,6 +54,12 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur sm:px-6 lg:px-8">
+      <div className="flex min-w-0 items-center gap-3">
+        <button
+          aria-label="Open navigation"
+          className="rounded-xl border border-slate-200 p-2.5 text-slate-600 hover:bg-slate-50 lg:hidden"
+          onClick={onMenuClick}
+        >
           <Menu size={21} />
         </button>
 
@@ -58,11 +68,7 @@ export function Header({
         </h1>
       </div>
 
-      {/* Right side */}
       <div className="flex items-center gap-3 sm:gap-5">
-<div className="hidden items-center gap-2 text-sm font-medium text-slate-500 md:flex"><CalendarDays size={17} />{date}</div>
-
-        {/* Notifications */}
         <button
           aria-label="Notifications"
           className="relative rounded-xl p-2.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
@@ -71,23 +77,21 @@ export function Header({
 
           <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-purple-500 ring-2 ring-white" />
         </button>
+
         <div className="h-8 w-px bg-slate-200" />
 
-        {/* Profile */}
         <div className="relative" ref={profileRef}>
           <button
             type="button"
-            onClick={() => setProfileOpen((open) => !open)}
+            onClick={() => setProfileOpen((prev) => !prev)}
             aria-expanded={profileOpen}
             aria-haspopup="menu"
             className="flex items-center gap-3 rounded-xl p-1.5 transition hover:bg-slate-50"
           >
-            {/* Avatar */}
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-700 ring-2 ring-white shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-700">
               {initials}
             </div>
 
-            {/* Name */}
             <div className="hidden text-left sm:block">
               <p className="text-sm font-semibold leading-5 text-slate-800">
                 {userName}
@@ -106,13 +110,11 @@ export function Header({
             />
           </button>
 
-          {/* Dropdown */}
           {profileOpen && (
             <div
               role="menu"
               className="absolute right-0 top-14 z-50 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
             >
-              {/* User information */}
               <div className="border-b border-slate-100 p-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-100 font-bold text-purple-700">
@@ -131,16 +133,15 @@ export function Header({
                 </div>
               </div>
 
-              {/* Account */}
               <div className="p-2">
-                <div className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm text-slate-600">
+                <div className="flex items-center gap-3 rounded-xl px-3 py-3">
                   <ShieldCheck
                     size={18}
                     className="text-purple-600"
                   />
 
                   <div>
-                    <p className="font-medium text-slate-800">
+                    <p className="text-sm font-medium text-slate-800">
                       Administrator Account
                     </p>
 
@@ -150,7 +151,6 @@ export function Header({
                   </div>
                 </div>
 
-                {/* Logout */}
                 <button
                   type="button"
                   onClick={() => {
