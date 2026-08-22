@@ -17,7 +17,7 @@ export function DashboardLayout({ children, role, title, userName }: DashboardLa
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#f6f5f1]">
+    <div className="min-h-screen bg-[#f6f5f1] dark:bg-[var(--background)] dark:text-slate-100">
       <Sidebar role={role} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
       <div className="min-h-screen lg:pl-60">
         <Header title={title} onMenuClick={() => setSidebarOpen(true)} userName={userName} userRole={role === "admin" ? "Administrator" : "Employee"} />

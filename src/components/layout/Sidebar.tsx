@@ -25,6 +25,7 @@ interface SidebarProps {
 }
 
 const employeeNavigation = [
+  { name: "Employees", href: "/employees", icon: UsersRound },
   { name: "Home", href: "/dashboard", icon: LayoutDashboard },
   { name: "Profile", href: "/profile", icon: UserRound },
   { name: "Attendance", href: "/attendance", icon: CalendarCheck },

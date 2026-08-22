@@ -19,7 +19,7 @@ export default function EmployeeDashboardPage() {
   const leaves = state.leaveRequests.filter((request) => request.employee_id === currentUser.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const todayRecord = attendance.find((record) => record.date === today()) ?? null;
   const summary = attendanceSummary(attendance);
-  const approvedDays = leaves.filter((leave) => leave.status === "approved" && leave.leave_type !== "Unpaid").reduce((sum, leave) => sum + leaveDuration(leave.start_date, leave.end_date), 0);
+  const approvedDays = leaves.filter((leave) => leave.status === "approved" && leave.leave_type !== "Unpaid Leave").reduce((sum, leave) => sum + leaveDuration(leave.start_date, leave.end_date), 0);
   const pending = leaves.filter((leave) => leave.status === "pending").length;
   const nextHoliday = holidays.find((holiday) => holiday.date >= today()) ?? holidays[0];
   const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 17 ? "Good afternoon" : "Good evening";

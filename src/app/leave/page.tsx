@@ -17,7 +17,7 @@ export default function LeavePage() {
   const [open, setOpen] = useState(false);
   if (!currentUser) return <ProtectedRoute role="employee"><span /></ProtectedRoute>;
   const requests = state.leaveRequests.filter((request) => request.employee_id === currentUser.id).sort((a, b) => b.created_at.localeCompare(a.created_at));
-  const used = requests.filter((request) => request.status === "approved" && request.leave_type !== "Unpaid").reduce((total, request) => total + leaveDuration(request.start_date, request.end_date), 0);
+  const used = requests.filter((request) => request.status === "approved" && request.leave_type !== "Unpaid Leave").reduce((total, request) => total + leaveDuration(request.start_date, request.end_date), 0);
   const pending = requests.filter((request) => request.status === "pending").length;
   return <ProtectedRoute role="employee"><DashboardLayout role="employee" title="Leave" userName={currentUser.full_name}>
     <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Time away, without the paperwork</h1><p className="mt-2 text-sm text-slate-500">Plan leave and follow every request in one place.</p></div><Button onClick={() => setOpen(true)}><CalendarPlus className="mr-2" size={17} />Request leave</Button></div>

@@ -6,9 +6,11 @@ export type PaymentStatus = "pending" | "paid";
 export interface User {
   id: string;
   employee_id: string;
+  login_id: string;
+  company_id: string;
+  must_change_password: boolean;
   full_name: string;
   email: string;
-  password: string;
   role: UserRole;
   department: string;
   designation: string;
@@ -16,7 +18,9 @@ export interface User {
   address: string;
   joining_date: string;
   avatar_url: string;
-  employment_type?: "Full-time" | "Part-time" | "Contract";
+  employment_type?: string;
+  location?: string;
+  manager_id?: string | null;
   employment_status?: "Active" | "On leave";
   created_at: string;
 }
@@ -33,12 +37,13 @@ export interface Attendance {
 export interface LeaveRequest {
   id: string;
   employee_id: string;
-  leave_type: "Casual" | "Sick" | "Paid" | "Unpaid";
+  leave_type: "Paid Time Off" | "Sick Leave" | "Unpaid Leave";
   start_date: string;
   end_date: string;
   reason: string;
   status: LeaveStatus;
   admin_comment: string;
+  reviewed_by?: string | null;
   created_at: string;
 }
 
@@ -47,19 +52,16 @@ export interface Payroll {
   employee_id: string;
   month: string;
   basic_salary: number;
+  hra: number;
   allowances: number;
   deductions: number;
   net_salary: number;
   payment_status: PaymentStatus;
 }
 
-export interface DemoState {
+export interface DayflowState {
   users: User[];
   attendance: Attendance[];
   leaveRequests: LeaveRequest[];
   payroll: Payroll[];
-}
-
-export interface DemoSession {
-  userId: string;
 }

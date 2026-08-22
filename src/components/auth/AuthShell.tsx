@@ -46,7 +46,7 @@ export function AuthShell({ title, description, children }: { title: string; des
               </div>
             </div>
 
-            <p className="mt-7 hidden text-xs leading-5 text-slate-500 lg:block">Local-first hackathon demo · No database or setup required</p>
+            <p className="mt-7 hidden text-xs leading-5 text-slate-500 lg:block">Secure Supabase-backed workspace · Authenticated access</p>
           </div>
         </aside>
 
