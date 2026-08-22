@@ -44,6 +44,27 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Open from another device
+
+The development server listens on all network interfaces, so phones and other
+computers on the same Wi-Fi/LAN can open the app too:
+
+1. Run `npm run dev`.
+2. Find the host computer's private/LAN IP address (usually beginning with
+   `192.168.` or `10.`).
+3. Open `http://<LAN-IP>:3000` on the other device, for example
+   `http://192.168.1.25:3000`. If Next.js selected a different port because
+   3000 was busy, use the port shown in the terminal.
+
+If it does not connect, allow incoming connections for Node.js in the host
+computer's firewall and confirm both devices are on the same network. Do not
+expose the development server directly to the public internet; deploy the
+production build to a hosting provider for public access.
+
+Demo data is stored in each browser's `localStorage`. The app is accessible
+from multiple devices, but changes made on one device are not synchronized to
+another device without adding a shared backend/database.
+
 No database setup is required. No `.env` file is required. Demo data is initialized once and stored locally in the browser using `localStorage`. Different browsers, profiles, and devices therefore have independent demo data.
 
 ## Demo credentials
