@@ -3,7 +3,7 @@ import type { Payroll } from "@/lib/types";
 const monthAt = (monthsAgo: number) => {
   const date = new Date();
   date.setMonth(date.getMonth() - monthsAgo, 1);
-  return date.toISOString().slice(0, 10);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-01`;
 };
 
 const salary = (id: string, employeeId: string, monthsAgo: number, basic: number, allowances: number, deductions: number, status: "paid" | "pending" = "paid"): Payroll => ({ id, employee_id: employeeId, month: monthAt(monthsAgo), basic_salary: basic, allowances, deductions, net_salary: basic + allowances - deductions, payment_status: status });

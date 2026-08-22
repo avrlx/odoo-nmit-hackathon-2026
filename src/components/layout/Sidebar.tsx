@@ -25,18 +25,18 @@ interface SidebarProps {
 }
 
 const employeeNavigation = [
-  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Home", href: "/dashboard", icon: LayoutDashboard },
   { name: "Profile", href: "/profile", icon: UserRound },
   { name: "Attendance", href: "/attendance", icon: CalendarCheck },
-  { name: "Leave Requests", href: "/leave", icon: CalendarDays },
+  { name: "Leave", href: "/leave", icon: CalendarDays },
   { name: "Payroll", href: "/payroll", icon: Banknote },
 ];
 
 const adminNavigation = [
-  { name: "Dashboard", href: "/admin", icon: LayoutDashboard },
-  { name: "Employees", href: "/admin/employees", icon: UsersRound },
+  { name: "Overview", href: "/admin", icon: LayoutDashboard },
+  { name: "People", href: "/admin/employees", icon: UsersRound },
   { name: "Attendance", href: "/admin/attendance", icon: CalendarCheck },
-  { name: "Leave Requests", href: "/admin/leave", icon: CalendarDays },
+  { name: "Leave", href: "/admin/leave", icon: CalendarDays },
   { name: "Payroll", href: "/admin/payroll", icon: Banknote },
 ];
 
@@ -54,21 +54,21 @@ export function Sidebar({ role, open, onClose }: SidebarProps) {
       />
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-navy-950 px-4 py-5 text-white shadow-2xl transition-transform duration-300 lg:translate-x-0 lg:shadow-none",
+          "fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-[#dedbd3] bg-[#efede7] px-3 py-5 text-slate-800 shadow-2xl transition-transform duration-300 lg:translate-x-0 lg:shadow-none",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
         <div className="flex h-14 items-center justify-between px-2">
           <Link href={role === "admin" ? "/admin" : "/dashboard"} className="flex items-center gap-3" onClick={onClose}>
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500 text-white shadow-lg shadow-purple-950/30">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#292a3a] text-white">
               <Building2 size={21} strokeWidth={2.2} />
             </span>
             <span>
               <span className="block text-xl font-bold tracking-tight">Dayflow</span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">HR Management</span>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-500">Flow workspace</span>
             </span>
           </Link>
-          <button aria-label="Close sidebar" className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white lg:hidden" onClick={onClose}>
+          <button aria-label="Close sidebar" className="rounded-lg p-2 text-slate-500 hover:bg-white hover:text-slate-900 lg:hidden" onClick={onClose}>
             <X size={20} />
           </button>
         </div>
@@ -87,7 +87,7 @@ export function Sidebar({ role, open, onClose }: SidebarProps) {
                 onClick={onClose}
                 className={cn(
                   "group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition",
-                  active ? "bg-purple-600 text-white shadow-lg shadow-purple-950/25" : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
+                  active ? "bg-white text-indigo-700 shadow-sm ring-1 ring-slate-200" : "text-slate-600 hover:bg-white/70 hover:text-slate-900",
                 )}
               >
                 <Icon size={19} strokeWidth={active ? 2.3 : 1.8} />
@@ -97,8 +97,8 @@ export function Sidebar({ role, open, onClose }: SidebarProps) {
           })}
         </nav>
 
-        <div className="border-t border-white/10 pt-4">
-            <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-white">
+        <div className="border-t border-slate-300/70 pt-4">
+            <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-900">
               <LogOut size={19} />
               Logout
             </button>

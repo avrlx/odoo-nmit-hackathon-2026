@@ -3,23 +3,27 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { authenticate, readSession, removeSession, writeSession } from "@/lib/auth";
-import { initializeStorage, saveStorage } from "@/lib/storage";
-import { today } from "@/lib/format";
+import { initializeStorage, resetStorage, saveStorage } from "@/lib/storage";
+import { checkIn as addCheckIn, checkOut as addCheckOut } from "@/lib/attendance";
+import { addLeave, reviewLeave as updateLeave, type LeaveInput } from "@/lib/leave";
+import { upsertPayroll as savePayroll, type PayrollInput } from "@/lib/payroll";
 import type { DemoState, LeaveRequest, LeaveStatus, PaymentStatus, User, UserRole } from "@/lib/types";
 
 interface DayflowContextValue {
   ready: boolean;
   state: DemoState;
   currentUser: User | null;
+  feedback: string | null;
   login: (email: string, password: string) => string | null;
   logout: () => void;
   checkIn: () => string | null;
   checkOut: () => string | null;
-  applyLeave: (input: Pick<LeaveRequest, "leave_type" | "start_date" | "end_date" | "reason">) => void;
+  applyLeave: (input: LeaveInput) => void;
   reviewLeave: (id: string, status: LeaveStatus, comment: string) => void;
   updateProfile: (input: Pick<User, "phone" | "address" | "avatar_url">) => void;
   updateEmployee: (id: string, input: Partial<Pick<User, "full_name" | "role" | "department" | "designation" | "phone" | "address" | "joining_date">>) => void;
-  upsertPayroll: (input: { employee_id: string; month: string; basic_salary: number; allowances: number; deductions: number; payment_status: PaymentStatus }) => void;
+  upsertPayroll: (input: PayrollInput) => void;
+  resetDemo: () => void;
 }
 
 const emptyState: DemoState = { users: [], attendance: [], leaveRequests: [], payroll: [] };
@@ -30,6 +34,7 @@ export function DayflowProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<DemoState>(emptyState);
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<string | null>(null);
 
   useEffect(() => {
     setState(initializeStorage());
@@ -47,10 +52,17 @@ export function DayflowProvider({ children }: { children: ReactNode }) {
 
   const currentUser = state.users.find((user) => user.id === sessionUserId) ?? null;
 
+  useEffect(() => {
+    if (!feedback) return;
+    const timer = window.setTimeout(() => setFeedback(null), 3200);
+    return () => window.clearTimeout(timer);
+  }, [feedback]);
+
   const value = useMemo<DayflowContextValue>(() => ({
     ready,
     state,
     currentUser,
+    feedback,
     login(email, password) {
       const user = authenticate(state.users, email, password);
       if (!user) return "Invalid email or password.";
@@ -66,39 +78,47 @@ export function DayflowProvider({ children }: { children: ReactNode }) {
     },
     checkIn() {
       if (!currentUser || currentUser.role !== "employee") return "Employee session required.";
-      if (state.attendance.some((record) => record.employee_id === currentUser.id && record.date === today())) return "You have already checked in today.";
-      persist((current) => ({ ...current, attendance: [{ id: crypto.randomUUID(), employee_id: currentUser.id, date: today(), check_in: new Date().toISOString(), check_out: null, status: "present" }, ...current.attendance] }));
+      const result = addCheckIn(state.attendance, currentUser.id);
+      if (result.error) { setFeedback(result.error); return result.error; }
+      persist((current) => ({ ...current, attendance: result.records }));
+      setFeedback("Checked in — have a productive day.");
       return null;
     },
     checkOut() {
       if (!currentUser || currentUser.role !== "employee") return "Employee session required.";
-      const active = state.attendance.find((record) => record.employee_id === currentUser.id && record.date === today() && !record.check_out);
-      if (!active) return "No active check-in found for today.";
-      persist((current) => ({ ...current, attendance: current.attendance.map((record) => record.id === active.id ? { ...record, check_out: new Date().toISOString() } : record) }));
+      const result = addCheckOut(state.attendance, currentUser.id);
+      if (result.error) { setFeedback(result.error); return result.error; }
+      persist((current) => ({ ...current, attendance: result.records }));
+      setFeedback("Checked out — your workday is recorded.");
       return null;
     },
     applyLeave(input) {
       if (!currentUser) return;
-      persist((current) => ({ ...current, leaveRequests: [{ ...input, id: crypto.randomUUID(), employee_id: currentUser.id, status: "pending", admin_comment: "", created_at: new Date().toISOString() }, ...current.leaveRequests] }));
+      persist((current) => ({ ...current, leaveRequests: addLeave(current.leaveRequests, currentUser.id, input) }));
+      setFeedback("Leave request submitted for review.");
     },
     reviewLeave(id, status, comment) {
-      persist((current) => ({ ...current, leaveRequests: current.leaveRequests.map((request) => request.id === id ? { ...request, status, admin_comment: comment } : request) }));
+      persist((current) => ({ ...current, leaveRequests: updateLeave(current.leaveRequests, id, status, comment) }));
+      setFeedback(status === "approved" ? "Leave request approved." : "Leave request rejected.");
     },
     updateProfile(input) {
       if (!currentUser) return;
       persist((current) => ({ ...current, users: current.users.map((user) => user.id === currentUser.id ? { ...user, ...input } : user) }));
+      setFeedback("Profile details saved.");
     },
     updateEmployee(id, input) {
       persist((current) => ({ ...current, users: current.users.map((user) => user.id === id ? { ...user, ...input } : user) }));
+      setFeedback("Employee record updated.");
     },
     upsertPayroll(input) {
-      persist((current) => {
-        const existing = current.payroll.find((record) => record.employee_id === input.employee_id && record.month === input.month);
-        const record = { ...input, id: existing?.id ?? crypto.randomUUID(), net_salary: input.basic_salary + input.allowances - input.deductions };
-        return { ...current, payroll: existing ? current.payroll.map((item) => item.id === existing.id ? record : item) : [record, ...current.payroll] };
-      });
+      persist((current) => ({ ...current, payroll: savePayroll(current.payroll, input) }));
+      setFeedback("Payroll record updated.");
     },
-  }), [currentUser, persist, ready, router, state]);
+    resetDemo() {
+      setState(resetStorage());
+      setFeedback("Demo data restored to its original state.");
+    },
+  }), [currentUser, feedback, persist, ready, router, state]);
 
   return <DayflowContext.Provider value={value}>{children}</DayflowContext.Provider>;
 }
@@ -122,5 +142,5 @@ export function ProtectedRoute({ role, children }: { role: UserRole; children: R
 }
 
 function RouteLoading() {
-  return <main className="flex min-h-screen items-center justify-center bg-[#f7f8fc]"><div className="flex items-center gap-3 text-sm font-semibold text-slate-500"><span className="h-5 w-5 animate-spin rounded-full border-2 border-purple-200 border-t-purple-600" />Loading Dayflow…</div></main>;
+  return <main className="flex min-h-screen items-center justify-center bg-[#f6f5f1]"><div className="flex items-center gap-3 text-sm font-semibold text-slate-500"><span className="h-5 w-5 animate-spin rounded-full border-2 border-indigo-200 border-t-indigo-600" />Loading Dayflow…</div></main>;
 }

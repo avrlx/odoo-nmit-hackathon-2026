@@ -16,6 +16,8 @@ export interface User {
   address: string;
   joining_date: string;
   avatar_url: string;
+  employment_type?: "Full-time" | "Part-time" | "Contract";
+  employment_status?: "Active" | "On leave";
   created_at: string;
 }
 
