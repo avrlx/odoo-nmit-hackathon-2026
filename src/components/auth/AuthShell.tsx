@@ -50,7 +50,7 @@ export function AuthShell({ title, description, children }: { title: string; des
           </div>
         </aside>
 
-        <section className="flex items-start justify-center px-5 py-5 sm:px-8 sm:py-10 lg:items-center lg:px-12">
+        <section className="flex items-start justify-center bg-[#fbfaf7] px-5 py-5 dark:bg-[var(--surface)] sm:px-8 sm:py-10 lg:items-center lg:px-12">
           <div className="w-full max-w-[430px]">
             <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-indigo-600">Secure workspace</p>
             <h1 className="mt-3 text-3xl font-bold tracking-[-0.035em] text-[#202231] sm:text-4xl">{title}</h1>
