@@ -1,10 +1,12 @@
-import { redirect } from "next/navigation";
-import { getViewer } from "@/lib/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+"use client";
 
-export default async function Home() {
-  if (!isSupabaseConfigured) redirect("/setup");
-  const viewer = await getViewer();
-  if (!viewer) redirect("/login");
-  redirect(viewer.role === "admin" ? "/admin" : "/dashboard");
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useDayflow } from "@/components/providers/DayflowProvider";
+
+export default function Home() {
+  const { ready, currentUser } = useDayflow();
+  const router = useRouter();
+  useEffect(() => { if (ready) router.replace(currentUser ? (currentUser.role === "admin" ? "/admin" : "/dashboard") : "/login"); }, [currentUser, ready, router]);
+  return <div className="min-h-screen bg-[#f7f8fc]" />;
 }

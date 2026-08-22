@@ -2,11 +2,10 @@ import { Clock3 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { checkInAction, checkOutAction } from "@/app/actions";
 import { formatDateTime } from "@/lib/format";
-import type { Attendance } from "@/lib/supabase/types";
+import type { Attendance } from "@/lib/types";
 
-export function TodayStatus({ attendance }: { attendance: Attendance | null }) {
+export function TodayStatus({ attendance, onCheckIn, onCheckOut }: { attendance: Attendance | null; onCheckIn: () => void; onCheckOut: () => void }) {
   const checkedIn = Boolean(attendance?.check_in);
   const checkedOut = Boolean(attendance?.check_out);
   const dayLabel = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "2-digit", month: "long" }).format(new Date());
@@ -28,7 +27,7 @@ export function TodayStatus({ attendance }: { attendance: Attendance | null }) {
             </div>
             <p className="text-3xl font-bold tracking-tight text-slate-900">{formatDateTime(attendance?.check_in ?? null)}</p>
           </div>
-          {!checkedIn ? <form action={checkInAction}><Button type="submit">Check In</Button></form> : !checkedOut ? <form action={checkOutAction}><Button type="submit">Check Out</Button></form> : <Button disabled>Day Complete</Button>}
+          {!checkedIn ? <Button onClick={onCheckIn}>Check In</Button> : !checkedOut ? <Button onClick={onCheckOut}>Check Out</Button> : <Button disabled>Day Complete</Button>}
         </div>
       </div>
     </Card>

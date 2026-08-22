@@ -1,7 +1,7 @@
 import { CalendarPlus, Clock3, Inbox, type LucideIcon } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { formatDateTime } from "@/lib/format";
-import type { Attendance, LeaveRequest } from "@/lib/supabase/types";
+import type { Attendance, LeaveRequest } from "@/lib/types";
 
 interface Activity {
   title: string;

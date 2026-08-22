@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { logoutAction } from "@/app/actions";
+import { useDayflow } from "@/components/providers/DayflowProvider";
 
 export type UserRole = "employee" | "admin";
 
@@ -42,6 +42,7 @@ const adminNavigation = [
 
 export function Sidebar({ role, open, onClose }: SidebarProps) {
   const pathname = usePathname();
+  const { logout } = useDayflow();
   const navigation = role === "admin" ? adminNavigation : employeeNavigation;
 
   return (
@@ -97,12 +98,10 @@ export function Sidebar({ role, open, onClose }: SidebarProps) {
         </nav>
 
         <div className="border-t border-white/10 pt-4">
-          <form action={logoutAction}>
-            <button type="submit" className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-white">
+            <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-slate-400 transition hover:bg-white/[0.06] hover:text-white">
               <LogOut size={19} />
               Logout
             </button>
-          </form>
         </div>
       </aside>
     </>

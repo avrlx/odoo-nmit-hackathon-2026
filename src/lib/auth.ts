@@ -1,21 +1,25 @@
-import { redirect } from "next/navigation";
-import { isSupabaseConfigured } from "./supabase/config";
-import { createClient } from "./supabase/server";
-import type { Profile, UserRole } from "./supabase/types";
+import type { DemoSession, User } from "./types";
 
-export async function getViewer(): Promise<Profile | null> {
-  if (!isSupabaseConfigured) return null;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return null;
-  const { data } = await supabase.from("profiles").select("*").eq("id", user.id).single();
-  return data;
+const SESSION_KEY = "dayflow_demo_session";
+
+export function authenticate(users: User[], email: string, password: string) {
+  return users.find((user) => user.email.toLowerCase() === email.toLowerCase() && user.password === password) ?? null;
 }
 
-export async function requireViewer(role?: UserRole) {
-  if (!isSupabaseConfigured) redirect("/setup");
-  const viewer = await getViewer();
-  if (!viewer) redirect("/login");
-  if (role && viewer.role !== role) redirect(viewer.role === "admin" ? "/admin" : "/dashboard");
-  return viewer;
+export function readSession(): DemoSession | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const value = window.localStorage.getItem(SESSION_KEY);
+    return value ? JSON.parse(value) as DemoSession : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeSession(session: DemoSession) {
+  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+}
+
+export function removeSession() {
+  window.localStorage.removeItem(SESSION_KEY);
 }

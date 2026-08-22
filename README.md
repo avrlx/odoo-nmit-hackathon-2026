@@ -1,12 +1,23 @@
 # Dayflow
 
-A responsive HRMS built with Next.js, TypeScript, Tailwind CSS, Supabase, and lucide-react.
+A responsive, browser-only HRMS demo built with Next.js, TypeScript, Tailwind CSS, and lucide-react.
 
 ## Development
 
-1. Install dependencies with `npm install`.
-2. Create a Supabase project and run `supabase/migrations/20260822000000_dayflow_core.sql` in its SQL editor.
-3. Copy `.env.example` to `.env.local` and add the Supabase project URL and publishable key. Legacy projects using an anon key can set `NEXT_PUBLIC_SUPABASE_ANON_KEY` instead.
-4. Start the app with `npm run dev`.
+```bash
+git clone https://github.com/avrlx/odoo-nmit-hackathon-2026.git
+cd odoo-nmit-hackathon-2026
+npm install
+npm run dev
+```
 
-The migration creates the Dayflow schema, authentication profile trigger, attendance RPCs, indexes, and row-level security policies. Employee and admin routes are role-protected on the server.
+No environment variables or external services are required. Demo data is initialized in `localStorage` on first load, and changes persist across refreshes in the same browser.
+
+## Demo accounts
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Employee | `employee@dayflow.com` | `employee123` |
+| Admin | `admin@dayflow.com` | `admin123` |
+
+This authentication and storage model is intended only for a hackathon demonstration, not production use.

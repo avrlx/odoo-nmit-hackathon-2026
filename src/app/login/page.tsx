@@ -1,12 +1,14 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { getViewer } from "@/lib/auth";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { useDayflow } from "@/components/providers/DayflowProvider";
 
-export default async function LoginPage() {
-  if (!isSupabaseConfigured) redirect("/setup");
-  const viewer = await getViewer();
-  if (viewer) redirect(viewer.role === "admin" ? "/admin" : "/dashboard");
-  return <AuthShell title="Welcome back" description="Sign in to continue to your workspace."><AuthForm mode="login" /></AuthShell>;
+export default function LoginPage() {
+  const { ready, currentUser } = useDayflow();
+  const router = useRouter();
+  useEffect(() => { if (ready && currentUser) router.replace(currentUser.role === "admin" ? "/admin" : "/dashboard"); }, [currentUser, ready, router]);
+  return <AuthShell title="Welcome back" description="Sign in with a Dayflow demo account."><AuthForm mode="login" /></AuthShell>;
 }
