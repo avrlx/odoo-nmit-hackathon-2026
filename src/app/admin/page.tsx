@@ -1,16 +1,12 @@
 "use client";
 
-"use client";
-
 import Link from "next/link";
 import { useState } from "react";
 import {
   ArrowRight,
-  Building2,
   CalendarCheck2,
   CalendarClock,
   UserCheck,
-  UserRound,
   UserX,
   UsersRound,
   X,
@@ -22,7 +18,10 @@ import {
   useDayflow,
 } from "@/components/providers/DayflowProvider";
 import { Card } from "@/components/ui/card";
+import { Avatar } from "@/components/ui/Avatar";
+import { EmptyState } from "@/components/common/EmptyState";
 import { today } from "@/lib/format";
+import type { User } from "@/lib/types";
 
 type ModalType =
   | "employees"
@@ -55,8 +54,6 @@ export default function AdminDashboardPage() {
       .filter((record) => record.status === "present")
       .map((record) => record.employee_id)
   );
-
-  const employees = state.users.filter((user) => user.role === "employee");
 
   const present = state.attendance.filter(
     (record) => record.date === todayDate && record.status === "present"
@@ -288,7 +285,7 @@ export default function AdminDashboardPage() {
                 {activeModal === "pending" && (
                   <>
                     {pending.length === 0 ? (
-                      <EmptyState message="There are no pending leave requests." />
+                      <EmptyState title="No pending requests" description="There are no pending leave requests." />
                     ) : (
                       <div className="space-y-3">
                         {pending.map((leave) => {
@@ -301,7 +298,7 @@ export default function AdminDashboardPage() {
                               key={leave.id}
                               className="flex items-center gap-3 rounded-xl border border-slate-200 p-3"
                             >
-                              <EmployeeAvatar name={employee.full_name} />
+                              <Avatar name={employee.full_name} url={employee.avatar_url} />
 
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm font-semibold text-slate-900">
@@ -309,7 +306,7 @@ export default function AdminDashboardPage() {
                                 </p>
 
                                 <p className="text-xs text-slate-500">
-                                  {employee.employee_code}
+                                  {employee.employee_id}
                                 </p>
 
                                 <p className="mt-1 text-xs text-slate-500">
@@ -354,4 +351,13 @@ function WorkforceItem({ icon: Icon, label, value, tone }: { icon: typeof UserCh
       <p className="text-xs text-slate-400">{label}</p>
     </div>
   );
+}
+
+function EmployeeList({ employees, emptyMessage = "No employees found." }: { employees: User[]; emptyMessage?: string }) {
+  if (employees.length === 0) return <EmptyState title="No employees" description={emptyMessage} />;
+  return <div className="space-y-3">{employees.map((employee) => <Link key={employee.id} href={`/admin/employees/${employee.id}`} className="flex items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-indigo-300 hover:bg-indigo-50/30"><Avatar name={employee.full_name} url={employee.avatar_url} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold text-slate-900">{employee.full_name}</p><p className="text-xs text-slate-500">{employee.employee_id} · {employee.department}</p></div><ArrowRight size={17} className="text-slate-300" /></Link>)}</div>;
+}
+
+function EmployeeGroup({ title, count, employees, emptyMessage }: { title: string; count: number; employees: User[]; emptyMessage: string }) {
+  return <section><div className="mb-3 flex items-center justify-between"><h3 className="text-sm font-bold text-slate-800">{title}</h3><span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-500">{count}</span></div><EmployeeList employees={employees} emptyMessage={emptyMessage} /></section>;
 }

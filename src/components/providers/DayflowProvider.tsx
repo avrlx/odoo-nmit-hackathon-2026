@@ -2,123 +2,212 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { authenticate, readSession, removeSession, writeSession } from "@/lib/auth";
-import { initializeStorage, resetStorage, saveStorage } from "@/lib/storage";
-import { checkIn as addCheckIn, checkOut as addCheckOut } from "@/lib/attendance";
-import { addLeave, reviewLeave as updateLeave, type LeaveInput } from "@/lib/leave";
-import { upsertPayroll as savePayroll, type PayrollInput } from "@/lib/payroll";
-import type { DemoState, LeaveRequest, LeaveStatus, PaymentStatus, User, UserRole } from "@/lib/types";
+import { fetchCurrentProfile, fetchDayflowState } from "@/lib/dayflow-service";
+import { getSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import type { LeaveInput } from "@/lib/leave";
+import type { PayrollInput } from "@/lib/payroll";
+import type { DayflowState, LeaveStatus, User, UserRole } from "@/lib/types";
+
+type FeedbackTone = "success" | "error";
 
 interface DayflowContextValue {
   ready: boolean;
-  state: DemoState;
+  configured: boolean;
+  state: DayflowState;
   currentUser: User | null;
   feedback: string | null;
-  login: (email: string, password: string) => string | null;
-  logout: () => void;
-  checkIn: () => string | null;
-  checkOut: () => string | null;
-  applyLeave: (input: LeaveInput) => void;
-  reviewLeave: (id: string, status: LeaveStatus, comment: string) => void;
-  updateProfile: (input: Pick<User, "phone" | "address" | "avatar_url">) => void;
-  updateEmployee: (id: string, input: Partial<Pick<User, "full_name" | "role" | "department" | "designation" | "phone" | "address" | "joining_date">>) => void;
-  upsertPayroll: (input: PayrollInput) => void;
-  resetDemo: () => void;
+  feedbackTone: FeedbackTone;
+  systemError: string | null;
+  login: (email: string, password: string) => Promise<string | null>;
+  logout: () => Promise<void>;
+  checkIn: () => Promise<string | null>;
+  checkOut: () => Promise<string | null>;
+  applyLeave: (input: LeaveInput) => Promise<string | null>;
+  reviewLeave: (id: string, status: LeaveStatus, comment: string) => Promise<string | null>;
+  updateProfile: (input: Pick<User, "phone" | "address" | "avatar_url">) => Promise<string | null>;
+  updateEmployee: (id: string, input: Partial<Pick<User, "full_name" | "role" | "department" | "designation" | "phone" | "address" | "joining_date">>) => Promise<string | null>;
+  upsertPayroll: (input: PayrollInput) => Promise<string | null>;
 }
 
-const emptyState: DemoState = { users: [], attendance: [], leaveRequests: [], payroll: [] };
+const emptyState: DayflowState = { users: [], attendance: [], leaveRequests: [], payroll: [] };
 const DayflowContext = createContext<DayflowContextValue | null>(null);
+
+function errorMessage(error: unknown, fallback: string) {
+  return error instanceof Error && error.message ? error.message : fallback;
+}
 
 export function DayflowProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const configured = isSupabaseConfigured();
+  const supabase = useMemo(() => getSupabaseBrowserClient(), []);
   const [ready, setReady] = useState(false);
-  const [state, setState] = useState<DemoState>(emptyState);
+  const [state, setState] = useState<DayflowState>(emptyState);
   const [sessionUserId, setSessionUserId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedbackTone, setFeedbackTone] = useState<FeedbackTone>("success");
+  const [systemError, setSystemError] = useState<string | null>(configured ? null : "Supabase is not configured. Add the two required values to .env.local, then restart Dayflow.");
+
+  const showFeedback = useCallback((message: string, tone: FeedbackTone = "success") => {
+    setFeedback(message);
+    setFeedbackTone(tone);
+  }, []);
+
+  const refreshState = useCallback(async (userId: string) => {
+    if (!supabase) throw new Error("Supabase is not configured.");
+    const profile = await fetchCurrentProfile(supabase, userId);
+    const nextState = await fetchDayflowState(supabase);
+    setState(nextState);
+    setSessionUserId(userId);
+    setSystemError(null);
+    return profile;
+  }, [supabase]);
+
+  const refreshAfterMutation = useCallback(async (userId: string) => {
+    try {
+      await refreshState(userId);
+      return null;
+    } catch (refreshError) {
+      const message = errorMessage(refreshError, "The change was saved, but Dayflow could not refresh its data.");
+      setSystemError(message);
+      showFeedback(message, "error");
+      return message;
+    }
+  }, [refreshState, showFeedback]);
 
   useEffect(() => {
-    setState(initializeStorage());
-    setSessionUserId(readSession()?.userId ?? null);
-    setReady(true);
-  }, []);
-
-  const persist = useCallback((updater: (current: DemoState) => DemoState) => {
-    setState((current) => {
-      const next = updater(current);
-      saveStorage(next);
-      return next;
+    let active = true;
+    if (!supabase) {
+      setReady(true);
+      return;
+    }
+    void (async () => {
+      const { data, error } = await supabase.auth.getSession();
+      if (!active) return;
+      if (error) setSystemError(error.message);
+      if (data.session) {
+        try {
+          await refreshState(data.session.user.id);
+        } catch (loadError) {
+          setSystemError(errorMessage(loadError, "Unable to load your Dayflow profile."));
+          await supabase.auth.signOut();
+        }
+      }
+      if (active) setReady(true);
+    })();
+    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") {
+        setSessionUserId(null);
+        setState(emptyState);
+      }
     });
-  }, []);
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [refreshState, supabase]);
 
   const currentUser = state.users.find((user) => user.id === sessionUserId) ?? null;
 
   useEffect(() => {
     if (!feedback) return;
-    const timer = window.setTimeout(() => setFeedback(null), 3200);
+    const timer = window.setTimeout(() => setFeedback(null), 3600);
     return () => window.clearTimeout(timer);
   }, [feedback]);
 
   const value = useMemo<DayflowContextValue>(() => ({
     ready,
+    configured,
     state,
     currentUser,
     feedback,
-    login(email, password) {
-      const user = authenticate(state.users, email, password);
-      if (!user) return "Invalid email or password.";
-      writeSession({ userId: user.id });
-      setSessionUserId(user.id);
-      router.push(user.role === "admin" ? "/admin" : "/dashboard");
-      return null;
+    feedbackTone,
+    systemError,
+    async login(email, password) {
+      if (!supabase) return "Supabase is not configured. Add the required environment variables first.";
+      setSystemError(null);
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error || !data.user) return error?.message ?? "Unable to sign in.";
+      try {
+        const profile = await refreshState(data.user.id);
+        router.replace(profile.role === "admin" ? "/admin" : "/dashboard");
+        return null;
+      } catch (loadError) {
+        await supabase.auth.signOut();
+        const message = errorMessage(loadError, "Your Auth user is not linked to a Dayflow profile.");
+        setSystemError(message);
+        return message;
+      }
     },
-    logout() {
-      removeSession();
+    async logout() {
+      if (supabase) await supabase.auth.signOut();
       setSessionUserId(null);
-      router.push("/login");
+      setState(emptyState);
+      router.replace("/login");
     },
-    checkIn() {
-      if (!currentUser || currentUser.role !== "employee") return "Employee session required.";
-      const result = addCheckIn(state.attendance, currentUser.id);
-      if (result.error) { setFeedback(result.error); return result.error; }
-      persist((current) => ({ ...current, attendance: result.records }));
-      setFeedback("Checked in — have a productive day.");
+    async checkIn() {
+      if (!supabase || !currentUser || currentUser.role !== "employee") return "Employee session required.";
+      const { error } = await supabase.rpc("check_in_today");
+      if (error) { showFeedback(error.message, "error"); return error.message; }
+      const refreshError = await refreshAfterMutation(currentUser.id);
+      if (refreshError) return refreshError;
+      showFeedback("Checked in successfully.");
       return null;
     },
-    checkOut() {
-      if (!currentUser || currentUser.role !== "employee") return "Employee session required.";
-      const result = addCheckOut(state.attendance, currentUser.id);
-      if (result.error) { setFeedback(result.error); return result.error; }
-      persist((current) => ({ ...current, attendance: result.records }));
-      setFeedback("Checked out — your workday is recorded.");
+    async checkOut() {
+      if (!supabase || !currentUser || currentUser.role !== "employee") return "Employee session required.";
+      const { error } = await supabase.rpc("check_out_today");
+      if (error) { showFeedback(error.message, "error"); return error.message; }
+      const refreshError = await refreshAfterMutation(currentUser.id);
+      if (refreshError) return refreshError;
+      showFeedback("Checked out successfully.");
       return null;
     },
-    applyLeave(input) {
-      if (!currentUser) return;
-      persist((current) => ({ ...current, leaveRequests: addLeave(current.leaveRequests, currentUser.id, input) }));
-      setFeedback("Leave request submitted for review.");
+    async applyLeave(input) {
+      if (!supabase || !currentUser || currentUser.role !== "employee") return "Employee session required.";
+      const { error } = await supabase.from("leave_requests").insert({ ...input, reason: input.reason.trim(), employee_id: currentUser.id, status: "pending" });
+      if (error) { showFeedback(error.message, "error"); return error.message; }
+      const refreshError = await refreshAfterMutation(currentUser.id);
+      if (refreshError) return refreshError;
+      showFeedback("Leave request submitted.");
+      return null;
     },
-    reviewLeave(id, status, comment) {
-      persist((current) => ({ ...current, leaveRequests: updateLeave(current.leaveRequests, id, status, comment) }));
-      setFeedback(status === "approved" ? "Leave request approved." : "Leave request rejected.");
+    async reviewLeave(id, status, comment) {
+      if (!supabase || !currentUser || currentUser.role !== "admin") return "Administrator session required.";
+      const { error } = await supabase.from("leave_requests").update({ status, admin_comment: comment.trim() || null, reviewed_by: currentUser.id }).eq("id", id);
+      if (error) { showFeedback(error.message, "error"); return error.message; }
+      const refreshError = await refreshAfterMutation(currentUser.id);
+      if (refreshError) return refreshError;
+      showFeedback(status === "approved" ? "Leave request approved." : "Leave request rejected.");
+      return null;
     },
-    updateProfile(input) {
-      if (!currentUser) return;
-      persist((current) => ({ ...current, users: current.users.map((user) => user.id === currentUser.id ? { ...user, ...input } : user) }));
-      setFeedback("Profile details saved.");
+    async updateProfile(input) {
+      if (!supabase || !currentUser || currentUser.role !== "employee") return "Employee session required.";
+      const { error } = await supabase.from("profiles").update(input).eq("id", currentUser.id);
+      if (error) { showFeedback(error.message, "error"); return error.message; }
+      const refreshError = await refreshAfterMutation(currentUser.id);
+      if (refreshError) return refreshError;
+      showFeedback("Profile updated.");
+      return null;
     },
-    updateEmployee(id, input) {
-      persist((current) => ({ ...current, users: current.users.map((user) => user.id === id ? { ...user, ...input } : user) }));
-      setFeedback("Employee record updated.");
+    async updateEmployee(id, input) {
+      if (!supabase || !currentUser || currentUser.role !== "admin") return "Administrator session required.";
+      const { error } = await supabase.from("profiles").update(input).eq("id", id);
+      if (error) { showFeedback(error.message, "error"); return error.message; }
+      const refreshError = await refreshAfterMutation(currentUser.id);
+      if (refreshError) return refreshError;
+      showFeedback("Employee record updated.");
+      return null;
     },
-    upsertPayroll(input) {
-      persist((current) => ({ ...current, payroll: savePayroll(current.payroll, input) }));
-      setFeedback("Payroll record updated.");
+    async upsertPayroll(input) {
+      if (!supabase || !currentUser || currentUser.role !== "admin") return "Administrator session required.";
+      const { error } = await supabase.from("payroll").upsert({ employee_id: input.employee_id, payroll_month: input.month, basic_salary: input.basic_salary, hra: input.hra, allowances: input.allowances, deductions: input.deductions, payment_status: input.payment_status }, { onConflict: "employee_id,payroll_month" });
+      if (error) { showFeedback(error.message, "error"); return error.message; }
+      const refreshError = await refreshAfterMutation(currentUser.id);
+      if (refreshError) return refreshError;
+      showFeedback("Payroll record updated.");
+      return null;
     },
-    resetDemo() {
-      setState(resetStorage());
-      setFeedback("Demo data restored to its original state.");
-    },
-  }), [currentUser, feedback, persist, ready, router, state]);
+  }), [configured, currentUser, feedback, feedbackTone, ready, refreshAfterMutation, refreshState, router, showFeedback, state, supabase, systemError]);
 
   return <DayflowContext.Provider value={value}>{children}</DayflowContext.Provider>;
 }
